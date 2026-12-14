@@ -1,0 +1,67 @@
+{
+  "source": "mateuszbuda/lgg-mri-segmentation",
+  "version": 2,
+  "archive": "cac105de01272f0ca28dc56178f8d164a7df85d118a5b4baca388d6bcb4e854e",
+  "excluded_copy": "lgg-mri-segmentation/kaggle_3m",
+  "seed": 2026,
+  "manifest": "9aa183fb54a85f055ab9fe12293507c5a5a871eb27208a1a948b282066090279",
+  "patients": "2230b8f6f4059c4c677220bfca039228a67e2505aa6ee7d80b1cc051a84d870e",
+  "splits": {
+    "train": {
+      "patients": 75,
+      "slices": 2717,
+      "empty": 1774,
+      "fraction": 0.009983982371195826
+    },
+    "validation": {
+      "patients": 19,
+      "slices": 724,
+      "empty": 458,
+      "fraction": 0.010818881883147013
+    },
+    "test": {
+      "patients": 16,
+      "slices": 488,
+      "empty": 324,
+      "fraction": 0.011280184886494621
+    }
+  },
+  "blank": [
+    62,
+    83,
+    123,
+    124,
+    147,
+    215,
+    216,
+    217,
+    218,
+    358,
+    395,
+    1102,
+    1759,
+    1833,
+    1979,
+    2016,
+    2017,
+    2089,
+    2146,
+    2168,
+    2582,
+    2964,
+    3095,
+    3096,
+    3097,
+    3140,
+    3163,
+    3279,
+    3605,
+    3626
+  ],
+  "duplicates": [
+    [
+      23,
+      42
+    ]
+  ]
+}

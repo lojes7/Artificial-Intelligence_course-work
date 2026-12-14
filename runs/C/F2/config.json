@@ -1,0 +1,37 @@
+{
+  "seed": 2026,
+  "test_fraction": 0.15,
+  "size": 96,
+  "width": 8,
+  "epochs": 18,
+  "batch": 32,
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "dice_weight": 0.5,
+  "threshold": 0.5,
+  "rotation": 10,
+  "gain": 0.1,
+  "flip": 0.5,
+  "areas": [
+    0,
+    8,
+    16,
+    32,
+    64
+  ],
+  "noise": [
+    0.02,
+    0.05
+  ],
+  "shift": [
+    -4,
+    -2,
+    2,
+    4
+  ],
+  "augment": true,
+  "attention": false,
+  "group": "C",
+  "fold": 2,
+  "manifest": "9aa183fb54a85f055ab9fe12293507c5a5a871eb27208a1a948b282066090279"
+}

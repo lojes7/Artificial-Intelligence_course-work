@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<!-- Nested contours mark the two hemispheres. -->
+<g fill="none" stroke="#2358da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path id="half" d="M17.5 29V7Q17 2 12 5C2 10 0 28 9 34Q15 39 17 33M11.5 13Q6 23 12 28"/>
+<use href="#half" transform="translate(40 0) scale(-1 1)"/>
+</g><circle cx="29.5" cy="17" r="4.5" fill="#15b5ae"/></svg>

@@ -1,0 +1,23 @@
+{
+  "n": 19,
+  "empty_patients": 0,
+  "empty_patient_fp": 0,
+  "empty": 416,
+  "correct_empty": 403,
+  "fpr_empty": 0.03125,
+  "empty_fp_pixels": 2872,
+  "dice": 0.7586278105370722,
+  "dice_n": 19,
+  "dice_q1": 0.7105868625334418,
+  "dice_median": 0.7980451836927166,
+  "dice_q3": 0.862325657226906,
+  "iou": 0.6341848986749846,
+  "iou_n": 19,
+  "iou_q1": 0.5510944195899775,
+  "iou_median": 0.6639560596333547,
+  "iou_q3": 0.7579925019400466,
+  "precision": 0.845824920096073,
+  "precision_n": 19,
+  "recall": 0.7323542121917286,
+  "recall_n": 19
+}

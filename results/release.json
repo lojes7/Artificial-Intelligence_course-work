@@ -1,0 +1,50 @@
+{
+  "selected": "D0",
+  "area": 64,
+  "weights": {
+    "A0": "295f37164d134edc4484506778a7b59ecca7bd492600e5f85f380c2bff8787e9",
+    "B0": "3e44efe2c2ccabceee7265664427031f24217174cfc0afc06e01cb6086d8bd82",
+    "C0": "2d032ad7015c89f3fc56c74c313675e1a873ed53b9fe2947dc42919b6f182b80",
+    "D0": "ec9cd35ac0b13f27c6f1ddc2cc38da651087f9e297998208c7b045dfcbd2e23d",
+    "E0": "b71f040c00df17bc9135968bb171c7007d3af9639813a042b08e8d7eb9cd52d7"
+  },
+  "config": {
+    "seed": 2026,
+    "test_fraction": 0.15,
+    "size": 96,
+    "width": 8,
+    "epochs": 18,
+    "batch": 32,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "dice_weight": 0.5,
+    "threshold": 0.5,
+    "rotation": 10,
+    "gain": 0.1,
+    "flip": 0.5,
+    "areas": [
+      0,
+      8,
+      16,
+      32,
+      64
+    ],
+    "noise": [
+      0.02,
+      0.05
+    ],
+    "shift": [
+      -4,
+      -2,
+      2,
+      4
+    ],
+    "augment": true,
+    "attention": true,
+    "group": "D",
+    "fold": 0,
+    "manifest": "9aa183fb54a85f055ab9fe12293507c5a5a871eb27208a1a948b282066090279"
+  },
+  "validation": "f4a7cedf72af42d9739627163b9ea670aa003a5b795912bc288a0af17d119e0e",
+  "preprocessing": "FLAIR index 1 / nonzero p1-p99 / letterbox / bilinear / v1"
+}

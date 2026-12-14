@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FLAIR Lab · 脑部 MRI 分割</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/logo.svg" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <!-- Each tab is a distinct part of the same local presentation. -->
+    <header>
+      <div class="bar wrap">
+        <a class="brand" href="#training"
+          ><img src="/logo.svg" width="38" alt="" />FLAIR <span>Lab</span></a
+        >
+        <nav aria-label="实验章节">
+          <a href="#training">模型训练</a><a href="#comparison">对比实验</a
+          ><a href="#reliability">可靠性分析</a>
+        </nav>
+        <a class="button" href="#inference"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20" /></svg
+          >现场推理</a
+        >
+      </div>
+    </header>
+    <main class="wrap" id="content"><p role="status">正在读取本地实验数据…</p></main>
+    <footer class="wrap">
+      <span>人工智能课程实验　仅供学习与研究</span
+      ><a
+        href="https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation"
+        target="_blank"
+        rel="noopener"
+        >数据来源　Mateusz Buda · TCGA-LGG　↗</a
+      >
+    </footer>
+  </body>
+</html>
