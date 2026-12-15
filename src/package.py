@@ -6,9 +6,17 @@ from .common import RESULT, ROOT, RUN, SPLIT, WEIGHT
 from .verify import verify
 
 
-def package():
-    verify()
-    files = [(ROOT / name, name) for name in ["README.md", "requirements.txt", "启动演示.command"]]
+LAUNCHERS = ["启动演示.command", "启动演示.bat"]
+
+
+def sources():
+    """Return the portable file list without running verification or writing a ZIP."""
+    launchers = [name for name in LAUNCHERS if (ROOT / name).is_file()]
+    if not launchers:
+        raise FileNotFoundError("缺少启动脚本: " + " / ".join(LAUNCHERS))
+    extras = [name for name in ["README.md", "requirements.txt", "Makefile", *launchers]
+              if (ROOT / name).is_file()]
+    files = [(ROOT / name, name) for name in extras]
     for folder, prefix in [
         (ROOT / "src", "src"),
         (ROOT / "configs", "configs"),
@@ -45,6 +53,12 @@ def package():
                 ".npz",
             ):
                 files.append((path, "/".join((prefix, *parts))))
+    return files
+
+
+def package():
+    verify()
+    files = sources()
     dest = ROOT / "dist/FLAIR-Lab.zip"
     dest.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as z:

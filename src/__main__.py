@@ -1,16 +1,20 @@
-"""Command line for data preparation, development, freeze and inference."""
+"""Command line: prepare, train, validate, freeze, evaluate, export, verify, doctor, package, predict and serve."""
 
 import argparse
+import sys
 from pathlib import Path
 
 from .common import RUN, config
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m src", description=__doc__)
     parser.add_argument("--config")
     commands = parser.add_subparsers(dest="job", required=True)
-    for job in ("prepare", "validate", "freeze", "evaluate", "export"):
+    for job in (
+        "prepare", "validate", "freeze", "evaluate", "export",
+        "verify", "doctor", "package",
+    ):
         commands.add_parser(job)
     train = commands.add_parser("train")
     train.add_argument("--group", choices=["all", *"ABCDE"], default="all")
@@ -55,6 +59,18 @@ def main():
         from .api import app_factory
 
         uvicorn.run(app_factory(), host="127.0.0.1", port=args.port, access_log=False)
+    elif args.job == "verify":
+        from .verify import verify
+
+        verify()
+    elif args.job == "doctor":
+        from .doctor import doctor
+
+        raise SystemExit(doctor())
+    elif args.job == "package":
+        from .package import package
+
+        package()
     else:
         from . import study
 
@@ -62,4 +78,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (FileNotFoundError, ValueError, KeyError, OSError) as error:
+        print(f"无法继续：{error}", file=sys.stderr)
+        print("可先运行 python -m src doctor 查看当前就绪项。", file=sys.stderr)
+        raise SystemExit(1) from error

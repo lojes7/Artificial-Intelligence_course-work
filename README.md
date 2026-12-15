@@ -11,6 +11,8 @@ Python 3.12、PyTorch、FastAPI。网页包含训练过程、五组对照、可�
 .venv/bin/python -m src serve
 ```
 
+macOS 也可以双击 `启动演示.command`，Windows 可以双击 `启动演示.bat`，二者只是调用上面的启动命令。
+
 浏览器打开 [FLAIR Lab](http://127.0.0.1:8765/)。端口占用时可加 `--port` 并访问相应端口。按 Ctrl+C 停止服务。页面资源和模型都在本机，链接到 Kaggle 的数据来源仅供查阅。
 
 第一次在新目录运行时，先用 Python 3.12 配置环境。以下为 macOS 和 Linux 的终端命令，Windows 可将 `.venv/bin/python` 替换为 `.venv\Scripts\python.exe`。
@@ -20,7 +22,8 @@ Python 3.12、PyTorch、FastAPI。网页包含训练过程、五组对照、可�
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 # 验证交付文件、运行单元测试及小型端到端测试
-.venv/bin/python -m src.verify
+.venv/bin/python -m src doctor
+.venv/bin/python -m src verify
 .venv/bin/python -m pytest -q
 # 启动服务
 .venv/bin/python -m src serve
@@ -39,6 +42,20 @@ sample=$(find results/cases -name '*-input.png' | sort | head -n 1)
 # 服务启动之后可用同一文件调用接口
 curl --data-binary "@$sample" -H "Content-Type: application/octet-stream" http://127.0.0.1:8765/api/predict -o runs/prediction/http.json
 ```
+
+## 自检、测试与打包
+
+```bash
+.venv/bin/python -m src doctor    # 只读自检：文件、哈希与一次真实推理
+.venv/bin/python -m src verify    # 复核划分、权重、发布记录与病例
+.venv/bin/python -m pytest -q     # 自动化测试
+.venv/bin/python -m src package   # 复核后生成 dist/FLAIR-Lab.zip
+```
+
+- `doctor` 把当前可直接运行的命令（serve、predict、verify、pytest、package）与需要先准备原始数据的命令（prepare、train、validate、evaluate、export）分开列出，并用一次真实推理验证模型与图片可用，而不是只看文件是否存在。
+- `package` 生成的压缩包包含代码、配置、权重、结果、启动脚本与 Makefile，不包含原始数据、归一化缓存、虚拟环境和用户推理输出。
+- Makefile 提供同等快捷目标：`make doctor`、`make verify`、`make test`、`make serve`、`make package`（后两者中的 package 会先执行 verify 与 test）。
+- 缺少 `data/raw` 或 `data/cache` 不会影响演示与现场推理；需要重训时按“从原始数据重跑”的说明下载并执行 `prepare`。
 
 ## 查看结果
 

@@ -157,5 +157,13 @@ def test_http_parity(tmp_path, monkeypatch):
     assert client.post("/api/predict", content=b"").status_code == 422
     assert client.post("/api/preview", content=buf).json()["original"] == resp["original"]
     assert client.post("/api/predict", content=b"a" * (8 * 1024 * 1024 + 1)).status_code == 413
+    assert client.post("/api/predict?kind=bad", content=buf).status_code == 422
+    assert client.post("/api/predict?opacity=2", content=buf).status_code == 422
+    multi = io.BytesIO()
+    frame = Image.fromarray(scan())
+    frame.save(multi, format="TIFF", save_all=True, append_images=[frame])
+    assert client.post("/api/predict", content=multi.getvalue()).status_code == 422
+    flat = png(np.full((64, 96), 7, np.uint8))
+    assert client.post("/api/predict", content=flat).status_code == 422
     path.write_bytes(b"corrupt")
     assert not TestClient(api.app_factory()).get("/api/status").json()["ready"]

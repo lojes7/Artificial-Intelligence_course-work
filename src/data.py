@@ -10,7 +10,7 @@ import zlib
 import cv2
 import numpy as np
 
-from .common import DATA, SPLIT, digest, load, read, save, table
+from .common import DATA, SPLIT, digest, digest_csv, load, read, save, table
 
 ARCHIVE = "cac105de01272f0ca28dc56178f8d164a7df85d118a5b4baca388d6bcb4e854e"
 RAW = DATA / "raw"
@@ -187,7 +187,7 @@ def prepare(cfg):
 
 def dataset():
     audit = load(SPLIT / "audit.json")
-    if audit["manifest"] != digest(SPLIT / "manifest.csv") or audit["patients"] != digest(
+    if audit["manifest"] != digest_csv(SPLIT / "manifest.csv") or audit["patients"] != digest_csv(
         SPLIT / "patients.csv"
     ):
         raise ValueError("Split changed")

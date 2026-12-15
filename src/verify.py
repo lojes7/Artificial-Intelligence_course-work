@@ -9,7 +9,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from .api import app_factory
-from .common import RESULT, RUN, SPLIT, WEIGHT, digest, load, read
+from .common import RESULT, RUN, SPLIT, WEIGHT, digest, digest_csv, load, read
 from .inference import Predictor
 from .study import CV, JOBS, MAIN
 
@@ -50,8 +50,8 @@ def verify():
     group = {r["patient"]: r["fold"] for r in patients}
     rows = read(SPLIT / "manifest.csv")
     assert len(group) == len(patients)
-    assert digest(SPLIT / "manifest.csv") == audit["manifest"]
-    assert digest(SPLIT / "patients.csv") == audit["patients"]
+    assert digest_csv(SPLIT / "manifest.csv") == audit["manifest"]
+    assert digest_csv(SPLIT / "patients.csv") == audit["patients"]
     assert all(group[r["patient"]] == r["fold"] for r in rows)
     assert all(int(r["id"]) == i for i, r in enumerate(rows))
     assert [len([i for i in patients if i["fold"] == str(f)]) for f in range(-1, 5)] == [

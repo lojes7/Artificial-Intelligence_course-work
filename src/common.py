@@ -27,6 +27,12 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def digest_csv(path):
+    """Hash a CSV independently of CRLF/LF conversion by editors and archives."""
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def load(path):
     return json.loads(path.read_text())
 
