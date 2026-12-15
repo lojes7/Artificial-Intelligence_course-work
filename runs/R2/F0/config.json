@@ -1,0 +1,77 @@
+{
+  "seed": 2026,
+  "size": 192,
+  "channels": 3,
+  "epochs": 60,
+  "batch": 24,
+  "steps": 44,
+  "patience": 7,
+  "min_epochs": 12,
+  "min_delta": 0.001,
+  "lr": 0.00065,
+  "decay_epochs": 26,
+  "weight_decay": 0.003,
+  "ema": 0.55,
+  "sampling": [
+    0.42,
+    0.12,
+    0.2,
+    0.26
+  ],
+  "flip": 0.5,
+  "rotation": 15,
+  "scale": [
+    0.76,
+    1.16
+  ],
+  "shift": 0.06,
+  "gain": 0.12,
+  "gamma": 0.18,
+  "noise": 0.022,
+  "flair_only": 0.15,
+  "fn_weight": 0.6,
+  "loss_weights": [
+    0.25,
+    0.45,
+    0.3
+  ],
+  "selection_weights": [
+    0.6,
+    0.2,
+    0.1,
+    0.1
+  ],
+  "max_empty_fpr": 0.05,
+  "threshold": 0.5,
+  "area": 16,
+  "thresholds": [
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85
+  ],
+  "areas": [
+    0,
+    8,
+    16,
+    32,
+    64
+  ],
+  "base": "ec9cd35ac0b13f27c6f1ddc2cc38da651087f9e297998208c7b045dfcbd2e23d",
+  "manifest": "9aa183fb54a85f055ab9fe12293507c5a5a871eb27208a1a948b282066090279",
+  "width": 8,
+  "attention": true,
+  "fold": 0,
+  "group": "R2"
+}

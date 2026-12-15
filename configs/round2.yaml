@@ -1,0 +1,33 @@
+# Second round starts from the frozen attention model, with identical patient groups.
+seed: 2026
+size: 192
+channels: 3
+epochs: 60
+batch: 24
+steps: 44
+patience: 7
+min_epochs: 12
+min_delta: 0.001
+lr: 0.00065
+decay_epochs: 26
+weight_decay: 0.003
+ema: 0.55
+# Groups are empty, 1–256, 257–1000 and >1000 annotated pixels.
+sampling: [0.42, 0.12, 0.20, 0.26]
+flip: 0.5
+rotation: 15
+scale: [0.76, 1.16]
+shift: 0.06
+gain: 0.12
+gamma: 0.18
+noise: 0.022
+flair_only: 0.15
+fn_weight: 0.60
+loss_weights: [0.25, 0.45, 0.30]
+# Validation only. Avoid trading a surge of false positives for higher sensitivity.
+selection_weights: [0.60, 0.20, 0.10, 0.10]
+max_empty_fpr: 0.05
+threshold: 0.5
+area: 16
+thresholds: [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85]
+areas: [0, 8, 16, 32, 64]

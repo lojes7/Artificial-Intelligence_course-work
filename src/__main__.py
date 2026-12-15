@@ -23,6 +23,8 @@ def main():
     train.add_argument("--device", choices=["mps", "cpu", "cuda"], default="cpu")
     predict = commands.add_parser("predict")
     predict.add_argument("image", type=Path)
+    # Keep existing CLI invocations bound to the first-round release.
+    predict.add_argument("--model", choices=["original", "R2"], default="original")
     predict.add_argument("--output", type=Path, default=RUN / "prediction")
     predict.add_argument("--kind", choices=["auto", "flair", "kaggle"], default="auto")
     commands.add_parser("serve").add_argument("--port", type=int, default=8765)
@@ -48,7 +50,8 @@ def main():
         from .inference import Predictor
 
         torch.set_num_threads(3)
-        meta, images = Predictor.published().single(args.image.read_bytes(), args.kind)
+        model = Predictor.published(round2=args.model == "R2")
+        meta, images = model.single(args.image.read_bytes(), args.kind)
         args.output.mkdir(parents=True, exist_ok=True)
         for name, data in images.items():
             (args.output / (name + ".png")).write_bytes(data)

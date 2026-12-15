@@ -33,10 +33,11 @@ class Gate(nn.Module):
 
 
 class UNet(nn.Module):
-    def __init__(self, width=32, attention=False):
+    def __init__(self, width=32, attention=False, inputs=1):
         super().__init__()
         widths = [width * 2**i for i in range(5)]
-        self.down = nn.ModuleList(block(a, b) for a, b in zip([1] + widths, widths))
+        # Original checkpoints use one channel. R2 adds two co-registered planes.
+        self.down = nn.ModuleList(block(a, b) for a, b in zip([inputs] + widths, widths))
         self.up = nn.ModuleList()
         self.gates = nn.ModuleList()
         self.merge = nn.ModuleList()

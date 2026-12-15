@@ -430,6 +430,31 @@ function reliability() {
   };
   $("unc").onchange();
 }
+// The full comparison is optional so an original-only release remains usable.
+async function loadComparison(token) {
+  const resp = await fetch("/api/round2").catch(() => null);
+  if (!resp?.ok) return;
+  const metrics = await resp.json();
+  if (token !== viewId) return;
+  const tests = metrics.scores.filter((s) => s.split === "test" && s.model !== "R2_gray");
+  const gray = metrics.scores.find((s) => s.split === "test" && s.model === "R2_gray");
+  if (gray) {
+    const base = tests.find((s) => s.model === "D0");
+    $("models").querySelector("small").textContent =
+      `R2 建议用原始三通道 TIFF。只有灰度 FLAIR 时，R2 会复制通道，测试 Dice 为 ${num(gray.dice)}，D0 为 ${num(base.dice)}。`;
+  }
+  const rows = tests.map((s) => {
+    const band = (name) => metrics.by_area.find((b) => b.split === "test" && b.model === s.model && b.band === name);
+    const count = (b) => b.miss + " / " + b.n;
+    return [s.model, num(s.dice), num(s.iou), pct(s.recall), count(band("tiny")),
+      count(band("positive")), s.false_positives + " / " + s.empty];
+  });
+  $("round2Scores").innerHTML = heading("两轮模型在同一测试集上的表现", '<small>独立患者 · 原始 TIFF</small>') +
+    table(["模型", "Dice ↑", "IoU ↑", "召回率 ↑", "极小区域漏分 ↓", "全部阳性漏分 ↓", "空标注误报 ↓"], rows) +
+    '<p class="note block">前三项按患者取平均。极小区域指人工标注面积为 1 至 256 像素的切片。预测与人工标注完全无重合计为漏分。单张上传结果不参与此表统计。</p>' +
+    '<div class="actions"><a class="button" href="/api/round2/examples.png" target="_blank" rel="noopener">查看典型切片 ↗</a><a href="/api/round2/tiny.png" target="_blank" rel="noopener">查看全部极小区域切片 ↗</a></div>';
+  $("round2Scores").hidden = false;
+}
 // An upload is never persisted. Use a generation counter to discard stale requests.
 async function live(sample, token) {
   main.innerHTML =
@@ -440,6 +465,14 @@ async function live(sample, token) {
     ) +
     `<section class="grid"><div class="panel stack upload">
     <div class="row"><h2>选择切片</h2><select id="kind" aria-label="输入类型"><option value="auto">自动识别格式</option><option value="flair">单通道 FLAIR</option><option value="kaggle">数据集三通道 TIFF</option></select></div>
+    <div id="models" hidden>
+      <label class="row" for="model">推理模型<select id="model">
+        <option value="original">D0 · 原模型</option>
+        <option value="R2">R2 · 第二轮</option>
+        <option value="both">D0 与 R2 同图对照</option>
+      </select></label>
+      <small>请优先使用原始三通道 TIFF。灰度图仅有 FLAIR，R2 会将其复制到三个通道。</small>
+    </div>
     <div class="drop" id="drop">
       <div id="prompt">${icon("M4 15v5h16v-5M12 16V3m-6 6 6-6 6 6")}<h3>将切片拖到这里</h3></div>
       <img id="preview" alt="输入切片预览" hidden>
@@ -458,11 +491,13 @@ async function live(sample, token) {
        ${opacityControl()}
        <div class="actions"><a class="button" id="maskFile" download="mask.png">下载掩膜</a><a id="mixFile" download="overlay.png">下载叠加图 ↓</a></div>
        <small>青色表示预测前景。上传切片没有对应的人工标注，因此不计算重叠指标。</small>
-    </div></div></section>`;
+    </div></div></section>
+    <section id="round2Scores" hidden></section>`;
   let ready = false,
     input = null,
     request = 0,
-    result = null;
+    result = null,
+    baseline = null;
   const valid = (n) => token === viewId && n === request;
   const tell = (s, error = false) => {
     $("message").textContent = s;
@@ -472,15 +507,16 @@ async function live(sample, token) {
     request++;
     $("output").hidden = true;
     for (const key of ["maskFile", "mixFile"]) $(key).removeAttribute("href");
-    result = null;
+    result = baseline = null;
   };
   releaseUpload = () => {
     request++;
     input = null;
-    result = null;
+    result = baseline = null;
   };
-  async function post(route, file) {
-    const resp = await fetch("/api/" + route + "?kind=" + $("kind").value, {
+  async function post(route, file, model = "original") {
+    const query = new URLSearchParams({kind: $("kind").value, model});
+    const resp = await fetch("/api/" + route + "?" + query, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
       body: file,
@@ -518,7 +554,11 @@ async function live(sample, token) {
     const n = request,
       alpha = Number($("opacity").value);
     $("percent").textContent = alpha + "%";
-    await draw($("outputMix"), result.original, result.mask, alpha / 100);
+    // In comparison mode both views share the same opacity and FLAIR background.
+    await Promise.all([
+      draw($("outputMix"), result.original, result.mask, alpha / 100),
+      baseline && draw($("outputMask"), baseline.original, baseline.mask, alpha / 100),
+    ]);
     if (valid(n) && Number($("opacity").value) === alpha) $("mixFile").href = $("outputMix").toDataURL();
   }
   $("opacity").oninput = repaint;
@@ -529,22 +569,28 @@ async function live(sample, token) {
     $("run").disabled = true;
     tell("正在运行模型…");
     try {
-      const r = await post("predict", input);
+      // Serialize predictions because the backend limits concurrency to one.
+      const mode = $("model").value;
+      const first = mode === "both" ? await post("predict", input) : null;
       if (!valid(n)) return;
+      const r = await post("predict", input, first ? "R2" : mode);
+      if (!valid(n)) return;
+      if ((mode === "R2" || first) && r.model !== "R2") throw Error("第二轮权重未加载");
       result = r;
-      await Promise.all([draw($("outputMask"), r.mask), repaint()]);
+      baseline = first;
+      $("outputMask").nextElementSibling.textContent = first ? "D0 · 原模型" : "二值掩膜";
+      $("outputMix").nextElementSibling.textContent = first ? "R2 · 第二轮" : "叠加图";
+      await Promise.all([!first && draw($("outputMask"), r.mask), repaint()]);
       if (!valid(n)) return;
       $("output").hidden = false;
       $("maskFile").href = r.mask;
-      tell(
-        `${r.width} × ${r.height}　${r.elapsed_ms} ms\n` +
-          (r.pixels
-            ? "预测前景 " +
-              r.pixels.toLocaleString() +
-              " 像素，占整张切片 " +
-              pct(r.pixels / (r.width * r.height))
-            : "未预测到前景"),
-      );
+      $("maskFile").textContent = first ? "下载 R2 掩膜" : "下载掩膜";
+      $("mixFile").textContent = first ? "下载 R2 叠加图 ↓" : "下载叠加图 ↓";
+      $("maskFile").download = r.model + "-mask.png";
+      $("mixFile").download = r.model + "-overlay.png";
+      const line = (a) => `${a.model}　${a.pixels ? "前景 " + a.pixels.toLocaleString() + " 像素 · " + pct(a.pixels/(a.width*a.height)) : "未预测到前景"}　${a.elapsed_ms} ms`;
+      const source = r.model === "R2" ? (r.input_channels === 3 ? "三通道 TIFF" : "灰度输入 · 通道复制") : "FLAIR";
+      tell([`${r.width} × ${r.height}　${source}`, first && line(first), line(r)].filter(Boolean).join("\n"));
     } catch (e) {
       if (valid(n)) tell(e.message, true);
     } finally {
@@ -556,6 +602,11 @@ async function live(sample, token) {
     const f = e.target.files[0];
     if (f) select(f);
     e.target.value = "";
+  };
+  $("model").onchange = () => {
+    clear();
+    if (input) select(input);
+    else tell("选择切片后运行分割。");
   };
   $("kind").onchange = () => {
     if (input) select(input);
@@ -583,7 +634,7 @@ async function live(sample, token) {
       if (!response.ok) throw Error("样例暂不可用");
       const file = new File([await response.blob()], "FLAIR-" + id + ".png");
       if (valid(n)) {
-        $("kind").value = "flair";
+        $("kind").value = "auto";
         await select(file);
       }
     } catch (e) {
@@ -595,8 +646,14 @@ async function live(sample, token) {
     if (token !== viewId) return;
     ready = status.ready && (!data || status.version === data.version);
     $("version").textContent = ready ? "权重 " + status.version : "模型未就绪";
+    if (ready && status.round2) {
+      $("models").hidden = false;
+      $("version").textContent = "D0 · " + status.version + "　R2 · " + status.round2;
+      if (sample === "both") $("model").value = "both";
+      loadComparison(token);
+    }
     if (!ready) tell("模型权重缺失或版本不一致，请检查发布文件。", true);
-    else if (sample && id != null) await $("sample").onclick();
+    else if (sample && sample !== "both" && id != null) await $("sample").onclick();
     else if (!input) tell("选择切片并运行分割后，此处将显示二值掩膜和叠加图。");
   } catch {
     if (token === viewId) tell("无法连接本机服务。", true);

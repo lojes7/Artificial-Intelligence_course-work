@@ -9,13 +9,13 @@ import torch
 from PIL import Image, UnidentifiedImageError
 
 from .common import RESULT, WEIGHT, digest, load
-from .data import frame, normalize, restore
+from .data import frame, normalize, restore, rgb_normalize
 from .model import UNet
 
 LIMIT = 8 * 1024 * 1024
 
 
-def decode(data, kind="auto"):
+def decode(data, kind="auto", *, channels=1):
     if not data or len(data) > LIMIT:
         raise ValueError("请选择不超过 8 MB 的非空文件")
     try:
@@ -25,7 +25,9 @@ def decode(data, kind="auto"):
             if kind not in ("auto", "flair", "kaggle"):
                 raise ValueError("未知的输入类型")
             if im.mode == "RGB" and im.format == "TIFF" and kind != "flair":
-                x = np.asarray(im)[:, :, 1]
+                x = np.asarray(im)
+                if channels == 1:
+                    x = x[:, :, 1]
             elif im.mode in ("L", "I;16", "I;16B") and kind != "kaggle":
                 x = np.asarray(im)
             else:
@@ -39,7 +41,8 @@ def decode(data, kind="auto"):
         OverflowError,
     ) as e:
         raise ValueError("文件无法读取，请检查格式及文件完整性") from e
-    if x.min() == x.max():
+    flair = x[..., 1] if x.ndim == 3 else x
+    if flair.min() == flair.max():
         raise ValueError("图像强度没有变化，请换一张有效的 FLAIR 切片")
     return x
 
@@ -80,7 +83,8 @@ class Predictor:
     def __init__(self, path, area=0):
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         c = self.cfg = checkpoint["config"]
-        self.net = UNet(c["width"], c["attention"])
+        self.channels = c.get("channels", 1)
+        self.net = UNet(c["width"], c["attention"], self.channels)
         self.net.load_state_dict(checkpoint["model"])
         self.net.eval().to(memory_format=torch.channels_last)
         self.area = area
@@ -88,8 +92,12 @@ class Predictor:
         self.sha = digest(path)
 
     @classmethod
-    def published(cls):
-        r = load(RESULT / "release.json")
+    def published(cls, *, round2=False):
+        # Keep original callers pinned to the first release even after fine-tuning.
+        folder = RESULT / "round2" if round2 else RESULT
+        r = load(folder / "release.json")
+        if round2 and (r["selected"] != "R2" or r["config"]["channels"] != 3):
+            raise ValueError("第二轮发布信息不匹配")
         key = r["selected"]
         path = WEIGHT / (key + ".pt")
         if digest(path) != r["weights"][key]:
@@ -101,12 +109,15 @@ class Predictor:
 
     @torch.inference_mode()
     def forward(self, batch):
-        z = self.net(torch.from_numpy(batch[:, None]))
-        return z.sigmoid().numpy()[:, 0]
+        inputs = torch.from_numpy(batch)
+        inputs = inputs.permute(0, 3, 1, 2) if self.channels == 3 else inputs[:, None]
+        z = self.net(inputs.to(next(self.net.parameters()).device))
+        return z.sigmoid().cpu().numpy()[:, 0]
 
     def predict(self, images, normalized=False):
         # Keep the same scale, padding and probability interpolation in all modes.
-        records = [frame(x if normalized else normalize(x), self.cfg["size"]) for x in images]
+        transform = rgb_normalize if self.channels == 3 else normalize
+        records = [frame(x if normalized else transform(x), self.cfg["size"]) for x in images]
         probs = self.forward(np.stack([p[0] for p in records]))
         return [restore(p, t) for p, (_, t) in zip(probs, records)]
 
@@ -115,8 +126,11 @@ class Predictor:
 
     def single(self, data, kind="auto", opacity=0.48):
         start = time.perf_counter()
-        x = normalize(decode(data, kind))
-        prob = self.predict([x], normalized=True)[0]
+        raw = decode(data, kind, channels=self.channels)
+        inputs = rgb_normalize(raw) if self.channels == 3 else normalize(raw)
+        # Both overlays use FLAIR as the reference plane, including full TIFF uploads.
+        x = inputs[..., 1] if inputs.ndim == 3 else inputs
+        prob = self.predict([inputs], normalized=True)[0]
         mask = self.mask(prob)
         images = dict(
             original=png(gray(x)),
@@ -125,6 +139,7 @@ class Predictor:
         )
         meta = dict(
             model=self.key,
+            input_channels=3 if raw.ndim == 3 else 1,
             version=self.sha[:12],
             width=x.shape[1],
             height=x.shape[0],

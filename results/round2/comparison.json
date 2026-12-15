@@ -1,0 +1,621 @@
+{
+  "releases": {
+    "D0": "ec9cd35ac0b13f27c6f1ddc2cc38da651087f9e297998208c7b045dfcbd2e23d",
+    "R2": "71e4858cf00494abf91a67b5bd8c66017d73a9364bf0ecf64d821f913883cb22"
+  },
+  "development_device": "mps",
+  "test_device": "cpu",
+  "validation": {
+    "delta": 0.034826009872659915,
+    "ci95": [
+      0.0032529782504239473,
+      0.06677407259810779
+    ],
+    "improved": 16,
+    "declined": 3,
+    "tiny": {
+      "recovered": 2,
+      "lost": 0
+    },
+    "small": {
+      "recovered": 10,
+      "lost": 1
+    },
+    "positive": {
+      "recovered": 12,
+      "lost": 3
+    }
+  },
+  "test": {
+    "delta": 0.07655348114348894,
+    "ci95": [
+      -0.0015324470238186508,
+      0.17877253531971815
+    ],
+    "improved": 10,
+    "declined": 6,
+    "tiny": {
+      "recovered": 4,
+      "lost": 3
+    },
+    "small": {
+      "recovered": 9,
+      "lost": 6
+    },
+    "positive": {
+      "recovered": 14,
+      "lost": 6
+    }
+  },
+  "train": {
+    "delta": -0.031698319691440976,
+    "ci95": [
+      -0.05392761348776919,
+      -0.013318632507323704
+    ],
+    "improved": 32,
+    "declined": 43,
+    "tiny": {
+      "recovered": 9,
+      "lost": 10
+    },
+    "small": {
+      "recovered": 22,
+      "lost": 23
+    },
+    "positive": {
+      "recovered": 22,
+      "lost": 30
+    }
+  },
+  "scores": [
+    {
+      "split": "validation",
+      "model": "D0",
+      "patients": 19,
+      "slices": 724,
+      "dice": 0.7821713217121916,
+      "dice_median": 0.815419229038548,
+      "iou": 0.6634298378116779,
+      "recall": 0.7972937836113823,
+      "precision": 0.8121030309267541,
+      "empty": 458,
+      "fpr_empty": 0.03056768558951965,
+      "false_positives": 14,
+      "patients_below_half": 1,
+      "positive_miss": 23,
+      "tiny_miss": 10,
+      "small_miss": 21
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "patients": 19,
+      "slices": 724,
+      "dice": 0.8169973315848515,
+      "dice_median": 0.8805867659206035,
+      "iou": 0.7114302256567694,
+      "recall": 0.8534850722912308,
+      "precision": 0.8210513423663428,
+      "empty": 458,
+      "fpr_empty": 0.04585152838427948,
+      "false_positives": 21,
+      "patients_below_half": 1,
+      "positive_miss": 14,
+      "tiny_miss": 8,
+      "small_miss": 12
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "patients": 16,
+      "slices": 488,
+      "dice": 0.6750220986392668,
+      "dice_median": 0.8015354378083879,
+      "iou": 0.5617035612835857,
+      "recall": 0.6625171207102566,
+      "precision": 0.8126414924364802,
+      "empty": 324,
+      "fpr_empty": 0.024691358024691357,
+      "false_positives": 8,
+      "patients_below_half": 5,
+      "positive_miss": 21,
+      "tiny_miss": 6,
+      "small_miss": 12
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "patients": 16,
+      "slices": 488,
+      "dice": 0.7515755797827557,
+      "dice_median": 0.8518447910400359,
+      "iou": 0.6391345706769914,
+      "recall": 0.7521558775325937,
+      "precision": 0.7720723730020388,
+      "empty": 324,
+      "fpr_empty": 0.08024691358024691,
+      "false_positives": 26,
+      "patients_below_half": 3,
+      "positive_miss": 13,
+      "tiny_miss": 5,
+      "small_miss": 9
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "patients": 16,
+      "slices": 488,
+      "dice": 0.6037196611300862,
+      "dice_median": 0.625373781928427,
+      "iou": 0.4904521628632433,
+      "recall": 0.5407221391832322,
+      "precision": 0.7687708521970729,
+      "empty": 324,
+      "fpr_empty": 0.046296296296296294,
+      "false_positives": 15,
+      "patients_below_half": 6,
+      "positive_miss": 29,
+      "tiny_miss": 5,
+      "small_miss": 15
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "patients": 75,
+      "slices": 2717,
+      "dice": 0.8490517816814823,
+      "dice_median": 0.8780570205897258,
+      "iou": 0.744619503598729,
+      "recall": 0.8783379336332916,
+      "precision": 0.8306656117601222,
+      "empty": 1774,
+      "fpr_empty": 0.016347237880496055,
+      "false_positives": 29,
+      "patients_below_half": 0,
+      "positive_miss": 69,
+      "tiny_miss": 36,
+      "small_miss": 68
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "patients": 75,
+      "slices": 2717,
+      "dice": 0.8173534619900413,
+      "dice_median": 0.8558260118104566,
+      "iou": 0.7099541336877176,
+      "recall": 0.8527079390407107,
+      "precision": 0.8056712569178358,
+      "empty": 1774,
+      "fpr_empty": 0.05073280721533258,
+      "false_positives": 90,
+      "patients_below_half": 2,
+      "positive_miss": 77,
+      "tiny_miss": 37,
+      "small_miss": 69
+    }
+  ],
+  "by_area": [
+    {
+      "split": "validation",
+      "model": "D0",
+      "band": "tiny",
+      "n": 15,
+      "patients": 9,
+      "miss": 10,
+      "empty_prediction": 10,
+      "low_dice": 11,
+      "dice": 0.206602004901639,
+      "recall": 0.2863240954130259
+    },
+    {
+      "split": "validation",
+      "model": "D0",
+      "band": "medium",
+      "n": 56,
+      "patients": 19,
+      "miss": 11,
+      "empty_prediction": 11,
+      "low_dice": 16,
+      "dice": 0.5861354672045765,
+      "recall": 0.6466267654570534
+    },
+    {
+      "split": "validation",
+      "model": "D0",
+      "band": "small",
+      "n": 71,
+      "patients": 19,
+      "miss": 21,
+      "empty_prediction": 21,
+      "low_dice": 27,
+      "dice": 0.5059523413659278,
+      "recall": 0.5705064830533857
+    },
+    {
+      "split": "validation",
+      "model": "D0",
+      "band": "large",
+      "n": 195,
+      "patients": 18,
+      "miss": 2,
+      "empty_prediction": 2,
+      "low_dice": 13,
+      "dice": 0.8159778609907831,
+      "recall": 0.8187496275210273
+    },
+    {
+      "split": "validation",
+      "model": "D0",
+      "band": "positive",
+      "n": 266,
+      "patients": 19,
+      "miss": 23,
+      "empty_prediction": 23,
+      "low_dice": 40,
+      "dice": 0.7332266884593368,
+      "recall": 0.7524892393360553
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "band": "tiny",
+      "n": 15,
+      "patients": 9,
+      "miss": 8,
+      "empty_prediction": 8,
+      "low_dice": 9,
+      "dice": 0.3269832885279428,
+      "recall": 0.4395634174948926
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "band": "medium",
+      "n": 56,
+      "patients": 19,
+      "miss": 4,
+      "empty_prediction": 4,
+      "low_dice": 8,
+      "dice": 0.7249807611944407,
+      "recall": 0.7799258938025376
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "band": "small",
+      "n": 71,
+      "patients": 19,
+      "miss": 12,
+      "empty_prediction": 12,
+      "low_dice": 17,
+      "dice": 0.6408967880958848,
+      "recall": 0.7080183283854296
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "band": "large",
+      "n": 195,
+      "patients": 18,
+      "miss": 2,
+      "empty_prediction": 2,
+      "low_dice": 13,
+      "dice": 0.8324963116436127,
+      "recall": 0.8574017061798169
+    },
+    {
+      "split": "validation",
+      "model": "R2",
+      "band": "positive",
+      "n": 266,
+      "patients": 19,
+      "miss": 14,
+      "empty_prediction": 14,
+      "low_dice": 30,
+      "dice": 0.7813550854335048,
+      "recall": 0.817528699324924
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "band": "tiny",
+      "n": 10,
+      "patients": 8,
+      "miss": 6,
+      "empty_prediction": 6,
+      "low_dice": 8,
+      "dice": 0.1778259392446752,
+      "recall": 0.3053666106297685
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "band": "medium",
+      "n": 45,
+      "patients": 16,
+      "miss": 6,
+      "empty_prediction": 6,
+      "low_dice": 12,
+      "dice": 0.572392550561244,
+      "recall": 0.6899463296887336
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "band": "small",
+      "n": 55,
+      "patients": 16,
+      "miss": 12,
+      "empty_prediction": 12,
+      "low_dice": 20,
+      "dice": 0.5006531666855043,
+      "recall": 0.6200227444052854
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "band": "large",
+      "n": 109,
+      "patients": 13,
+      "miss": 9,
+      "empty_prediction": 8,
+      "low_dice": 18,
+      "dice": 0.7383924898474107,
+      "recall": 0.7177703263938349
+    },
+    {
+      "split": "test",
+      "model": "D0",
+      "band": "positive",
+      "n": 164,
+      "patients": 16,
+      "miss": 21,
+      "empty_prediction": 20,
+      "low_dice": 38,
+      "dice": 0.6586628387870151,
+      "recall": 0.6849891251171873
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "band": "tiny",
+      "n": 10,
+      "patients": 8,
+      "miss": 5,
+      "empty_prediction": 5,
+      "low_dice": 6,
+      "dice": 0.2903140603050549,
+      "recall": 0.441827063118052
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "band": "medium",
+      "n": 45,
+      "patients": 16,
+      "miss": 4,
+      "empty_prediction": 4,
+      "low_dice": 7,
+      "dice": 0.6513623196072962,
+      "recall": 0.6958404912477377
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "band": "small",
+      "n": 55,
+      "patients": 16,
+      "miss": 9,
+      "empty_prediction": 9,
+      "low_dice": 13,
+      "dice": 0.5857171815523433,
+      "recall": 0.6496562315877948
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "band": "large",
+      "n": 109,
+      "patients": 13,
+      "miss": 4,
+      "empty_prediction": 3,
+      "low_dice": 11,
+      "dice": 0.815505049589037,
+      "recall": 0.8148754617971009
+    },
+    {
+      "split": "test",
+      "model": "R2",
+      "band": "positive",
+      "n": 164,
+      "patients": 16,
+      "miss": 13,
+      "empty_prediction": 12,
+      "low_dice": 24,
+      "dice": 0.738442045064536,
+      "recall": 0.7594665736171508
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "band": "tiny",
+      "n": 10,
+      "patients": 8,
+      "miss": 5,
+      "empty_prediction": 5,
+      "low_dice": 6,
+      "dice": 0.32624285545791604,
+      "recall": 0.3615499375498695
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "band": "medium",
+      "n": 45,
+      "patients": 16,
+      "miss": 10,
+      "empty_prediction": 10,
+      "low_dice": 20,
+      "dice": 0.4992890750371443,
+      "recall": 0.4790802606307818
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "band": "small",
+      "n": 55,
+      "patients": 16,
+      "miss": 15,
+      "empty_prediction": 15,
+      "low_dice": 26,
+      "dice": 0.4678261260227393,
+      "recall": 0.4577111109797068
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "band": "large",
+      "n": 109,
+      "patients": 13,
+      "miss": 14,
+      "empty_prediction": 13,
+      "low_dice": 36,
+      "dice": 0.6341845883455535,
+      "recall": 0.5951361637267044
+    },
+    {
+      "split": "test",
+      "model": "R2_gray",
+      "band": "positive",
+      "n": 164,
+      "patients": 16,
+      "miss": 29,
+      "empty_prediction": 28,
+      "low_dice": 62,
+      "dice": 0.5783936406153415,
+      "recall": 0.5490484935981382
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "band": "tiny",
+      "n": 76,
+      "patients": 46,
+      "miss": 36,
+      "empty_prediction": 34,
+      "low_dice": 47,
+      "dice": 0.32670516781424636,
+      "recall": 0.4048852772883513
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "band": "medium",
+      "n": 268,
+      "patients": 73,
+      "miss": 32,
+      "empty_prediction": 32,
+      "low_dice": 48,
+      "dice": 0.6717432505712031,
+      "recall": 0.7404739620389017
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "band": "small",
+      "n": 344,
+      "patients": 74,
+      "miss": 68,
+      "empty_prediction": 66,
+      "low_dice": 95,
+      "dice": 0.5955139067062941,
+      "recall": 0.6663322758730824
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "band": "large",
+      "n": 599,
+      "patients": 70,
+      "miss": 1,
+      "empty_prediction": 1,
+      "low_dice": 3,
+      "dice": 0.8877318570222117,
+      "recall": 0.9133361853684123
+    },
+    {
+      "split": "train",
+      "model": "D0",
+      "band": "positive",
+      "n": 943,
+      "patients": 75,
+      "miss": 69,
+      "empty_prediction": 67,
+      "low_dice": 98,
+      "dice": 0.7811327319865006,
+      "recall": 0.8232308355631169
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "band": "tiny",
+      "n": 76,
+      "patients": 46,
+      "miss": 37,
+      "empty_prediction": 37,
+      "low_dice": 40,
+      "dice": 0.37534351491712475,
+      "recall": 0.41217233358893607
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "band": "medium",
+      "n": 268,
+      "patients": 73,
+      "miss": 32,
+      "empty_prediction": 32,
+      "low_dice": 53,
+      "dice": 0.6745626269566183,
+      "recall": 0.7216193041544017
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "band": "small",
+      "n": 344,
+      "patients": 74,
+      "miss": 69,
+      "empty_prediction": 69,
+      "low_dice": 93,
+      "dice": 0.608456078947893,
+      "recall": 0.6532531129829616
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "band": "large",
+      "n": 599,
+      "patients": 70,
+      "miss": 8,
+      "empty_prediction": 8,
+      "low_dice": 12,
+      "dice": 0.8780318227761446,
+      "recall": 0.9019808426519006
+    },
+    {
+      "split": "train",
+      "model": "R2",
+      "band": "positive",
+      "n": 943,
+      "patients": 75,
+      "miss": 77,
+      "empty_prediction": 77,
+      "low_dice": 105,
+      "dice": 0.779692420997864,
+      "recall": 0.8112466549465824
+    }
+  ]
+}

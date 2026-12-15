@@ -1,0 +1,20 @@
+# Precision phase. Return closer to the natural slice distribution while
+# maintaining twice the natural frequency for the smallest foreground masks.
+epochs: 14
+min_epochs: 6
+patience: 5
+steps: 36
+lr: 0.00040
+decay_epochs: 13
+gain: 0.08
+gamma: 0.12
+noise: 0.015
+scale: [0.83, 1.12]
+flair_only: 0.10
+sampling: [0.61, 0.06, 0.12, 0.21]
+fn_weight: 0.50
+loss_weights: [0.47, 0.45, 0.08]
+negative_penalty: 12.0
+area: 32
+thresholds: [0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.68, 0.70, 0.71, 0.72, 0.73]
+areas: [0, 8, 16, 32, 48, 64, 96]

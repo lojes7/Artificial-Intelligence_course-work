@@ -4,12 +4,12 @@ import base64
 import threading
 
 import torch
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from .common import RESULT, ROOT
+from .common import RESULT, ROOT, load
 from .inference import LIMIT, Predictor, decode, gray, normalize, png
 
 
@@ -28,7 +28,8 @@ def preview_image(body, kind):
 
 
 def app_factory():
-    torch.set_num_threads(3)
+    # Serialize single-slice work to avoid thread-pool overhead.
+    torch.set_num_threads(1)
     app = FastAPI(title="FLAIR Lab", docs_url=None, redoc_url=None)
     gate = threading.Lock()
     try:
@@ -36,9 +37,40 @@ def app_factory():
     except (OSError, ValueError, RuntimeError, KeyError, EOFError):
         model = None
 
+    # A second release is optional. Never silently substitute the original model.
+    try:
+        second = Predictor.published(round2=True)
+    except (OSError, ValueError, RuntimeError, KeyError, EOFError):
+        second = None
+
     @app.get("/api/status")
     def status():
-        return dict(ready=model is not None, version=model.sha[:12] if model else None)
+        return dict(
+            ready=model is not None,
+            version=model.sha[:12] if model else None,
+            round2=second.sha[:12] if second else None,
+        )
+
+    @app.get("/api/round2")
+    def comparison():
+        # Serve aggregate scores only when they belong to both loaded models.
+        path = RESULT / "round2/comparison.json"
+        if not path.is_file() or not second or not model:
+            raise HTTPException(404, "第二轮对照数据未就绪")
+        scores = load(path)
+        if scores["releases"] != {"D0": model.sha, "R2": second.sha}:
+            raise HTTPException(409, "对照结果与当前权重不匹配")
+        return scores
+
+    @app.get("/api/round2/{name}")
+    def figure(name: str):
+        if name not in ("examples.png", "tiny.png"):
+            raise HTTPException(404, "未找到对照图")
+        path = RESULT / "round2" / name
+        if not path.is_file():
+            raise HTTPException(404, "对照图尚未生成")
+        comparison()
+        return FileResponse(path, media_type="image/png")
 
     @app.get("/api/summary")
     def summary():
@@ -56,8 +88,16 @@ def app_factory():
             raise HTTPException(422, str(exc)) from exc
 
     @app.post("/api/predict")
-    async def predict(request: Request, kind: str = "auto", opacity: float = 0.48):
-        if model is None:
+    async def predict(
+        request: Request,
+        kind: str = "auto",
+        opacity: float = 0.48,
+        key: str = Query(default="original", alias="model"),
+    ):
+        if key not in ("original", "D0", "R2"):
+            raise HTTPException(422, "未知模型")
+        selected = second if key == "R2" else model
+        if selected is None or (key != "original" and selected.key != key):
             raise HTTPException(503, "权重未就绪或校验失败，暂时无法推理")
         if not 0 <= opacity <= 1:
             raise HTTPException(422, "透明度必须在 0 到 1 之间")
@@ -65,7 +105,7 @@ def app_factory():
         if not gate.acquire(blocking=False):
             raise HTTPException(429, "模型忙，请稍后再试")
         try:
-            meta, images = await run_in_threadpool(model.single, body, kind, opacity)
+            meta, images = await run_in_threadpool(selected.single, body, kind, opacity)
             return dict(
                 **meta,
                 **{

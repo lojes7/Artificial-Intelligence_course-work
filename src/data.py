@@ -49,12 +49,19 @@ def normalize(image):
     return np.clip((x.astype(np.float32) - float(lo)) / float(hi - lo), 0, 1)
 
 
+def rgb_normalize(im):
+    # TIFF order is Pillow RGB. A grayscale upload uses the trained fallback path.
+    if im.ndim == 2:
+        return np.repeat(normalize(im)[..., None], 3, axis=2)
+    return np.stack([normalize(im[..., i]) for i in range(3)], -1)
+
+
 def frame(x, size, mask=False):
-    h, w = x.shape
+    h, w = x.shape[:2]
     s = size / max(h, w)
     a, b = max(1, round(h * s)), max(1, round(w * s))
     i, j = (size - a) // 2, (size - b) // 2
-    y = np.zeros((size, size), x.dtype)
+    y = np.zeros((size, size, *x.shape[2:]), x.dtype)
     y[i : i + a, j : j + b] = cv2.resize(
         x, (b, a), interpolation=cv2.INTER_NEAREST if mask else cv2.INTER_LINEAR
     )

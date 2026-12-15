@@ -1,0 +1,93 @@
+{
+  "selected": "R2",
+  "weights": {
+    "R2": "71e4858cf00494abf91a67b5bd8c66017d73a9364bf0ecf64d821f913883cb22"
+  },
+  "config": {
+    "seed": 2026,
+    "size": 192,
+    "channels": 3,
+    "epochs": 14,
+    "batch": 24,
+    "steps": 36,
+    "patience": 5,
+    "min_epochs": 6,
+    "min_delta": 0.001,
+    "lr": 0.0004,
+    "decay_epochs": 13,
+    "weight_decay": 0.003,
+    "ema": 0.55,
+    "sampling": [
+      0.61,
+      0.06,
+      0.12,
+      0.21
+    ],
+    "flip": 0.5,
+    "rotation": 15,
+    "scale": [
+      0.83,
+      1.12
+    ],
+    "shift": 0.06,
+    "gain": 0.08,
+    "gamma": 0.12,
+    "noise": 0.015,
+    "flair_only": 0.1,
+    "fn_weight": 0.5,
+    "loss_weights": [
+      0.47,
+      0.45,
+      0.08
+    ],
+    "selection_weights": [
+      0.6,
+      0.2,
+      0.1,
+      0.1
+    ],
+    "max_empty_fpr": 0.05,
+    "threshold": 0.35,
+    "area": 96,
+    "thresholds": [
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.68,
+      0.7,
+      0.71,
+      0.72,
+      0.73
+    ],
+    "areas": [
+      0,
+      8,
+      16,
+      32,
+      48,
+      64,
+      96
+    ],
+    "base": "ec9cd35ac0b13f27c6f1ddc2cc38da651087f9e297998208c7b045dfcbd2e23d",
+    "manifest": "9aa183fb54a85f055ab9fe12293507c5a5a871eb27208a1a948b282066090279",
+    "width": 8,
+    "attention": true,
+    "fold": 0,
+    "group": "R2",
+    "negative_penalty": 12.0,
+    "parent": "62d497174ce6a90ef8235a10247fd63d7d676cbe5d502cd703206102bcbcef6d",
+    "parent_epoch": 6
+  },
+  "area": 96,
+  "epoch": 4,
+  "validation": "12d46b26a42f198921f5619a6d4329ba278f4aa935ef2e02cd9547c6a4d817e0",
+  "preprocessing": "Pillow RGB, nonzero p1-p99 per channel, letterbox, bilinear. Grayscale replicated."
+}

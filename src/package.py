@@ -34,8 +34,10 @@ def sources():
             # Only known training outputs are allowed. 'predict' can contain user uploads.
             if prefix == "runs" and (
                 len(parts) != 3
-                or parts[0] not in list("ABCDE")
-                or parts[1] not in ["F0", "F1", "F2", "F3", "F4"]
+                or not (
+                    (parts[0] in list("ABCDE") and parts[1] in ["F0", "F1", "F2", "F3", "F4"])
+                    or (parts[0] == "R2" and parts[1] in ["F0", "refine"])
+                )
                 or path.suffix not in (".json", ".csv", ".png")
             ):
                 continue
@@ -56,10 +58,10 @@ def sources():
     return files
 
 
-def package():
+def package(dest=None):
     verify()
     files = sources()
-    dest = ROOT / "dist/FLAIR-Lab.zip"
+    dest = dest or ROOT / "dist/FLAIR-Lab.zip"
     dest.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as z:
         for path, name in files:

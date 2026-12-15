@@ -8,9 +8,12 @@ __pycache__/
 data/raw/
 data/cache/
 runs/**/last.pt
+# Validation checkpoint is superseded by the calibrated weights/R2.pt.
+runs/R2/*/best.pt
 runs/**/prob*.npy
 runs/debug/
 *.part
 *.log
 dist/
 reproduced/
+reproduced-r2.*/
